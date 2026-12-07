@@ -70,10 +70,14 @@ docker compose restart api
 
 ## 6. Operating notes
 * Logs: `docker compose logs -f api`. Health check: `GET /api/health`.
-* Behind nginx the API trusts `X-Forwarded-For` (set in the Dockerfile), so rate limits apply per real client IP, not per proxy.
-  Sign-in is limited to 30 attempts per minute per IP so a classroom sharing one Wi-Fi is fine.
+* Client IPs: the API reads `X-Forwarded-For` only as far as `TRUSTED_PROXY_HOPS` proxies (default 1 in the image). Set it
+  to the number of proxies that append to the header: 1 for Render or an AWS ALB alone, or for the web container alone;
+  2 with a host Caddy/nginx in front of the web container, or with Vercel rewrites in front of Render. Too low groups
+  users behind a proxy address; too high lets clients forge their IP. Addresses further left are never trusted.
+* Rate limits count signed-in users per account and anonymous requests (sign-in, public pages) per client IP, so a
+  classroom sharing one Wi-Fi is fine.
 * Uploaded videos live in the `uploads` volume (max 1 GB each). For many or large videos, host them on YouTube/Vimeo and paste the link.
-* Single server only: the rate limiter is in-process. Running several API replicas would need Redis for it.
+* Rate-limit counters are per worker process unless `REDIS_URL` is set; set it when running more than one replica.
 * Updating: back up first, then `git pull && docker compose up -d --build`.
 
 ## Pre-launch checklist
