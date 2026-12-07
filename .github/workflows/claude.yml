@@ -38,7 +38,7 @@ jobs:
     env:
       CLAUDE_SKIP_VERIFY: "1"   # review only: the end-of-turn lint/test hook has nothing to check
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
       - uses: anthropics/claude-code-action@v1
@@ -83,16 +83,16 @@ jobs:
       id-token: write
       actions: read   # lets Claude read CI results on the PR
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
       # The project's Claude Code hooks lint and test with backend/.venv, as on a developer machine.
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: backend/requirements*.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
