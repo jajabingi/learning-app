@@ -1,15 +1,29 @@
-# secrets and local data
+# secrets and local data (also enforced by scripts/check-secrets.mjs: git hook, Claude hook, CI)
 .env
+.env.*
+!.env.example
 backend/.env
 *.db
+*.db-journal
+*.sqlite
+*.sqlite3
 backend/uploads/
+*.pem
+*.key
 # dependencies / build output
 node_modules/
 frontend/dist/
+*.tsbuildinfo
 .venv/
 __pycache__/
 .pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 *.pyc
+# personal Claude Code overrides (the shared config is .claude/settings.json)
+.claude/settings.local.json
+.claude/.cache/
 # scratch
 .scratch/
 *.log
