@@ -48,7 +48,10 @@ backend/app
                      student*.py, public.py, admin.py, auth.py
   services/          business logic. ai/ (provider.py = only vendor code; service.py = prompts, drafts, parsing),
                      lms.py (ownership), lms_blocks.py (16 block schemas, clean_block), access.py (student access),
-                     storage.py (uploads), fsrs.py, learning.py, analytics.py, transfer.py
+                     storage.py (uploads), jobs.py (background jobs on a DB table), ingest.py (course-builder
+                     sources: validation, PDF/DOCX/PPTX/MD/TXT extraction, chunking), fsrs.py, learning.py,
+                     analytics.py, transfer.py
+  worker.py          standalone job worker (`python -m app.worker`); the API also runs one in-process by default
   models/            SQLAlchemy 2 models; register new modules in models/__init__.py
   schemas/           Pydantic request/response models
 backend/migrations   Alembic, sequential ids 0001..; tests/test_migration.py upgrades 0001 -> head

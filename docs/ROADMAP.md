@@ -55,7 +55,8 @@ template, Dependabot.
 
 ### Phase 3b: the agentic course builder
 Stages, each a persisted, resumable job step (contracts in `.claude/skills/course-generation-schema`):
-1. **Ingest**: PDF, DOCX, PPTX, Markdown and plain text -> text with structure -> chunks with heading paths.
+1. [x] **Ingest**: PDF, DOCX, PPTX, Markdown and plain text -> text with structure -> chunks with heading paths.
+   Background jobs on a DB table (services/jobs.py) with an in-app or standalone worker; Sources page in the UI.
 2. **Outline**: objectives, modules, lessons, prerequisites, source references, gaps. The user reviews and edits it.
 3. **Lessons**: one bounded call per lesson, grounded in its chunks, validated by `clean_block`.
 4. **Assessments**: lesson checks, module tests, optional final exam; every objective covered.
