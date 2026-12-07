@@ -22,6 +22,7 @@ import { AdminAudit, AdminDashboard, AdminUserDetail, AdminUsers } from './pages
 import { AuthCallback, ForgotPassword, Forbidden, LinkConfirm, ResetPassword, VerifyEmail } from './pages/AuthExtra'
 import { ExamAttemptGrade, ExamEditor, ExamResults, ExamsList } from './pages/teach/Exams'
 import Institutions from './pages/teach/Institutions'
+import Sources from './pages/teach/Sources'
 import { StudentProfile, StudentsList } from './pages/teach/Students'
 import { PracticeHome, PracticeSet } from './pages/student/Practice'
 import { ExamIntro, ExamResult, ExamRun, ExamsHome } from './pages/student/Exams'
@@ -145,6 +146,7 @@ export default function App() {
           <Route path="teach/exams/:id/results" element={<StaffOnly><ExamResults /></StaffOnly>} />
           <Route path="teach/exam-attempts/:id" element={<StaffOnly><ExamAttemptGrade /></StaffOnly>} />
           <Route path="teach/institutions" element={<StaffOnly><Institutions /></StaffOnly>} />
+          <Route path="teach/sources" element={<StaffOnly><Sources /></StaffOnly>} />
           <Route path="teach/students" element={<StaffOnly><StudentsList /></StaffOnly>} />
           <Route path="teach/students/:id" element={<StaffOnly><StudentProfile /></StaffOnly>} />
           <Route path="teach/team" element={<StaffOnly admin><Team /></StaffOnly>} />
