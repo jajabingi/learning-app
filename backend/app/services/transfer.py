@@ -6,7 +6,6 @@ bytes into question dicts, register it for its extension, and the /import/questi
 import csv
 import io
 import re
-import uuid
 from datetime import datetime
 from typing import Protocol
 
@@ -18,7 +17,7 @@ from app.models.base import as_utc, utcnow
 from app.models.knowledge import Chapter, Course, Subject, Topic, TopicRelationship
 from app.models.learning import UserQuestionProgress
 from app.models.note import Note
-from app.models.question import Question, QuestionAnswer, QuestionOption
+from app.models.question import Question
 from app.models.user import User
 from app.schemas.question import AnswerIn, OptionIn, QuestionCreate
 from app.services import learning

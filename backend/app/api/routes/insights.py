@@ -7,7 +7,7 @@ from sqlalchemy import func, or_, select
 
 from app.api.deps import DB, CurrentUser
 from app.models.base import as_utc, utcnow
-from app.models.knowledge import Chapter, Course, Subject, Tag, Topic
+from app.models.knowledge import Course, Subject, Tag, Topic
 from app.models.learning import QuestionReviewHistory, StudySession
 from app.models.note import Note
 from app.models.question import Question, QuestionAnswer, question_tags, question_topics

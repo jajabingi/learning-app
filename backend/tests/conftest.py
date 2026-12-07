@@ -6,16 +6,27 @@ _tmp = tempfile.mkdtemp()
 os.environ["DATABASE_URL"] = f"sqlite:///{Path(_tmp, 'test.db').as_posix()}"
 os.environ["UPLOAD_DIR"] = str(Path(_tmp, "uploads"))
 os.environ["SECRET_KEY"] = "test-secret-key-test-secret-key-1234"
+os.environ["BCRYPT_ROUNDS"] = "4"  # minimum bcrypt cost: the production cost (12) is needlessly slow in tests
 os.environ["RATE_LIMIT_AUTH_PER_MIN"] = "0"
 os.environ["RATE_LIMIT_AI_PER_MIN"] = "0"  # the in-process limiter is shared by all tests of a run
 os.environ["ANTHROPIC_API_KEY"] = ""
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy import event  # noqa: E402
 
 from app.core.db import Base, engine  # noqa: E402
 import app.models  # noqa: E402, F401
 from app.main import app  # noqa: E402
+
+
+@event.listens_for(engine, "connect")
+def _fast_test_sqlite(dbapi_conn, _):
+    """The test database is throwaway: skip fsync. Every test recreates the schema, and synced DDL made setup ~2 s/test."""
+    cur = dbapi_conn.cursor()
+    cur.execute("PRAGMA synchronous=OFF")
+    cur.execute("PRAGMA journal_mode=MEMORY")
+    cur.close()
 
 
 @pytest.fixture(autouse=True)

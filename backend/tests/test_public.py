@@ -2,7 +2,7 @@ import uuid
 
 from app.services.ai.provider import set_provider_override
 from tests.test_lms import block
-from tests.test_phase3 import enroll, two_lessons
+from tests.test_phase3 import two_lessons
 
 
 def inst(client, h, name="אוניברסיטה א", published=True):

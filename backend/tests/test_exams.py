@@ -385,7 +385,7 @@ def test_hide_score(client, teacher_auth, student_auth):
     enroll(client, th, "s1@example.com", cid)
     publish(client, th, eid)
     st = start(client, sh, eid)
-    out = submit(client, sh, st["id"], answers_for(d, st))
+    submit(client, sh, st["id"], answers_for(d, st))
     client.post(f"/api/teach/exam-attempts/{st['id']}/grade", json={"grades": [{"exam_question_id": by_title(d)["Q3"]["id"], "points": 5}]}, headers=th)
     res = client.get(f"/api/student/exam-attempts/{st['id']}/result", headers=sh).json()
     assert "score" not in res and "percent" not in res and res["passed"] is True

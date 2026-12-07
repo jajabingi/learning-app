@@ -5,6 +5,9 @@ notes/FSRS/graph/AI tools) and a separate student portal. See `docs/LMS_ARCHITEC
 plan, authorization model and phases. **Status:** Phases 1–3 done (roles/permissions, course builder, student portal with
 catalog/progress, teacher enrollment & student management); quizzes, assignments, payments, notifications, analytics are next.
 
+**Where it's going:** upload your own material and get a full generated course, then publish it openly. See
+`docs/ROADMAP.md`. **Contributing:** `CONTRIBUTING.md` (setup, branches, PR checks); Claude Code users start at `CLAUDE.md`.
+
 ## Original description: personal knowledge & learning platform
 
 Knowledge library + question bank + notes + knowledge graph + FSRS spaced repetition + AI helpers.

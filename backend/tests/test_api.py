@@ -1,4 +1,3 @@
-import io
 import json
 
 from app.services.ai.provider import set_provider_override
@@ -138,7 +137,8 @@ def test_question_crud_filters_bulk(client, auth):
 def test_study_session_updates_schedule(client, auth):
     s = mk_subject(client, auth)
     t = mk_topic(client, auth, s["id"])
-    qs = [mk_question(client, auth, title=f"Q{i}", topic_ids=[t["id"]]) for i in range(3)]
+    for i in range(3):
+        mk_question(client, auth, title=f"Q{i}", topic_ids=[t["id"]])
     assert client.post("/api/study/sessions", json={"mode": "weakness", "selection": "weak"}, headers=auth).status_code == 422
     r = client.post("/api/study/sessions", json={"mode": "topic", "topic_id": t["id"], "count": 10}, headers=auth)
     sid = r.json()["id"]

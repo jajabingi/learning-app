@@ -18,7 +18,7 @@ def resolve_tags(db: Session, user: User, names: list[str]) -> list[Tag]:
         return []
     existing = {t.name: t for t in db.scalars(select(Tag).where(Tag.user_id == user.id, Tag.name.in_(wanted)))}
     out = []
-    for i, name in enumerate(wanted):
+    for name in wanted:
         tag = existing.get(name)
         if tag is None:
             tag = Tag(user_id=user.id, name=name, color=PALETTE[hash(name) % len(PALETTE)])

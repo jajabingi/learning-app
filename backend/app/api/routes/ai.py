@@ -12,12 +12,9 @@ from app.models.base import utcnow
 from app.models.knowledge import Subject, Topic
 from app.models.note import Note
 from app.models.question import Question
-from app.schemas.question import QuestionCreate
 from app.services import analytics as an
-from app.services import learning
 from app.services.ai import service as ai
 from app.services.ai.provider import AIError, get_provider
-from app.services.questions import create_question, serialize
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 settings = get_settings()

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Enable once per clone:  git config core.hooksPath .githooks
+# Blocks secrets, .env files, local databases, uploads and build artifacts (see scripts/check-secrets.mjs).
+root="$(git rev-parse --show-toplevel)" || exit 1
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: node not found; secret check skipped (CI still runs it)" >&2
+  exit 0
+fi
+exec node "$root/scripts/check-secrets.mjs" --staged
