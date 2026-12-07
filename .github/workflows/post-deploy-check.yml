@@ -17,7 +17,7 @@ jobs:
       API: ${{ vars.PROD_API_URL || 'https://learning-app-kstz.onrender.com' }}
       SITE: ${{ vars.PROD_SITE_URL }}
     steps:
-      - name: Wait for the backend (up to 12 minutes: deploys and cold starts take a while)
+      - name: "Wait for the backend (up to 12 minutes: deploys and cold starts take a while)"
         run: |
           for i in $(seq 1 36); do
             code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$API/api/health" || true)

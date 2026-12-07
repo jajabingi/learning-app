@@ -13,6 +13,26 @@ permissions:
   contents: read
 
 jobs:
+  checks:
+    name: Lint and secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # same check as the pre-commit hook: no keys, .env files, databases, uploads or build output in the repo
+      - name: Secret and forbidden-file scan
+        run: node scripts/check-secrets.mjs --all
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ruff (config in backend/pyproject.toml)
+        working-directory: backend
+        run: |
+          pip install "$(grep -E '^ruff==' requirements-dev.txt)"
+          ruff check --output-format github .
+
   backend:
     name: Backend tests
     runs-on: ubuntu-latest
