@@ -44,12 +44,14 @@ backend/app
                      rate limiters), permissions.py (roles, P_* permissions, require_staff/admin/student/permission)
   api/deps.py        DB (request session), CurrentUser, owned() for personal-workspace rows
   api/routes/        HTTP layer. Personal workspace: library, questions, notes, study, insights, ai, transfer, media.
-                     LMS: teach*.py (courses and curriculum, practice, exams, students, institutions, ai),
+                     LMS: teach*.py (courses and curriculum, practice, exams, students, institutions, ai,
+                     sources, builds),
                      student*.py, public.py, admin.py, auth.py
   services/          business logic. ai/ (provider.py = only vendor code; service.py = prompts, drafts, parsing),
                      lms.py (ownership), lms_blocks.py (16 block schemas, clean_block), access.py (student access),
                      storage.py (uploads), jobs.py (background jobs on a DB table), ingest.py (course-builder
-                     sources: validation, PDF/DOCX/PPTX/MD/TXT extraction, chunking), fsrs.py, learning.py,
+                     sources: validation, PDF/DOCX/PPTX/MD/TXT extraction, chunking), course_builder.py (generation
+                     runs: section map, outline job, normalisation; prompt in ai/outline.py), fsrs.py, learning.py,
                      analytics.py, transfer.py
   worker.py          standalone job worker (`python -m app.worker`); the API also runs one in-process by default
   models/            SQLAlchemy 2 models; register new modules in models/__init__.py

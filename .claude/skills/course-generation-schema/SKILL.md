@@ -58,6 +58,11 @@ Stages, each a resumable job step that persists its output before the next start
 Read `references/pipeline-contracts.md` for the full JSON shapes (source chunks, outline, lesson draft, question set,
 validation report) before implementing or changing any stage.
 
+Built so far: **ingest** (services/ingest.py) and **outline** (`GenerationRequest` / `Outline` in
+schemas/course_builder.py; prompt and parser in services/ai/outline.py; job, section map and `normalize()` in
+services/course_builder.py). Later stages add their status values and output to `CourseBuild` (models/builder.py),
+run as jobs the same way, and pass every creator edit through the same model + normalisation as the AI's output.
+
 ## 4. Pedagogy rules (what "good" means)
 
 Encode these in prompts and check the checkable ones in validation:

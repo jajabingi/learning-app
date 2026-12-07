@@ -1,8 +1,8 @@
 # Upload-to-course pipeline: target JSON contracts
 
-Status: section 1 (ingest) is **implemented**: models/builder.py (`SourceDocument`, `SourceChunk`), services/ingest.py
+Status: sections 1-3 (ingest, request, outline) are **implemented**; section 1: models/builder.py (`SourceDocument`, `SourceChunk`), services/ingest.py
 (extraction and `make_chunks`), routes/teach_sources.py. Chunk ids are the `SourceChunk` UUIDs; `tokens` is a
-4-characters-per-token estimate. Sections 2-7 are **design** (Phase 3b). When a stage is built, its Pydantic model becomes the source of
+4-characters-per-token estimate. Sections 4-7 are **design** (Phase 3b). When a stage is built, its Pydantic model becomes the source of
 truth; update this file to link to it and remove the duplicated shape. All ids are strings; all text fields are
 Markdown unless noted; `language` is a BCP-47 code.
 
@@ -31,40 +31,30 @@ Rules: chunk on structure first (headings, slides, pages), then size (about 400-
 `heading_path`: it is the cheapest signal for outlining. Never send whole documents to every call: retrieve the chunks a
 stage needs.
 
-## 2. Generation request
+## 2. Generation request (implemented)
 
-```json
-{
-  "language": "en",
-  "title_hint": "Corporate finance basics",
-  "audience": {"level": "beginner", "prior_knowledge": ["algebra"], "goal": "pass the midterm"},
-  "time_budget_minutes": 300,
-  "assessments": {"lesson_checks": true, "module_tests": true, "final_exam": false},
-  "source_document_ids": ["doc_1", "doc_2"]
-}
-```
+Source of truth: `GenerationRequest` in backend/app/schemas/course_builder.py (`POST /api/teach/builds`). Stored on
+`CourseBuild.request`. `source_document_ids` (1-20) must be the caller's documents with status `ready`;
+`language` is optional (None = the material's language); `time_budget_minutes` is optional (15-6000);
+`assessments` is stored for the assessments stage.
 
-## 3. Outline
+## 3. Outline (implemented)
 
-```json
-{
-  "schema_version": 1,
-  "language": "en",
-  "title": "...", "subtitle": "...", "summary": "...",
-  "objectives": ["Learners can ..."],
-  "modules": [
-    {"key": "m1", "title": "...", "summary": "...",
-     "objectives": ["Learners can ..."],
-     "lessons": [
-       {"key": "m1-l1", "title": "...", "objectives": ["..."], "estimated_minutes": 15,
-        "prerequisites": [], "source_refs": ["doc_1#c12", "doc_1#c13"]}
-     ]}
-  ],
-  "gaps": [{"objective": "...", "note": "not covered by the uploaded material"}]
-}
-```
-Limits: 1-20 modules, 1-12 lessons per module (matches `DraftModule`), 5-30 minutes per lesson. Keys are stable so a
-user's edits to the outline survive regeneration of individual lessons.
+Source of truth: `Outline` / `OutlineModule` / `OutlineLesson` / `Gap` in backend/app/schemas/course_builder.py,
+stored on `CourseBuild.outline`. Limits: 1-20 modules, 1-12 lessons per module, 5-30 minutes per lesson.
+
+- **Section map.** The model never sees chunk UUIDs. services/course_builder.py `source_map()` lists the material as
+  labelled sections (`[s12] D1: Chapter 2 › NPV (pp. 7-8)` plus an excerpt). Up to 3 consecutive chunks under one
+  heading share a label. Excerpts shrink to fit `MAP_CHARS`, down to headings only, before the job fails with a
+  "select fewer documents" message. services/ai/outline.py maps cited labels back to chunk ids and drops unknown ones.
+- **Keys.** `normalize()` numbers a model reply by position (`m1`, `m1-l1`). It keeps the creator's existing keys on
+  edit, giving new or duplicate items fresh ones, so later stages can refer to lessons by key across edits.
+  Prerequisites keep only earlier lessons. `source_refs` keep only chunks of the build's own sources.
+- **Review warnings** (`issues()`, never blocking): `module_objectives` (not 2-5), `lesson_without_sources`,
+  `missing_sources` (a cited chunk was deleted or re-ingested), `time_budget` (total more than 25% off).
+- **Lifecycle.** `CourseBuild.status`: `outlining` -> `outline_ready` | `failed`. The job result is applied only if
+  `CourseBuild.job_id` still names that job. AI errors fail the build with the user-facing message and are not retried
+  by the job runner (`_ask_json` already retried a bad reply once). At most 3 builds generate at once per creator.
 
 ## 4. Lesson draft
 
