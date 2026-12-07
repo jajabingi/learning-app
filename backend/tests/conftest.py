@@ -10,6 +10,7 @@ os.environ["BCRYPT_ROUNDS"] = "4"  # minimum bcrypt cost: the production cost (1
 os.environ["RATE_LIMIT_AUTH_PER_MIN"] = "0"
 os.environ["RATE_LIMIT_AI_PER_MIN"] = "0"  # the in-process limiter is shared by all tests of a run
 os.environ["ANTHROPIC_API_KEY"] = ""
+os.environ["JOB_WORKER_IN_APP"] = "false"  # tests run jobs explicitly with services.jobs.run_pending()
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

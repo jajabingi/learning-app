@@ -10,7 +10,7 @@ from sqlalchemy import text
 
 from fastapi import Depends
 
-from app.api.routes import admin, ai, auth, insights, library, media, notes, public, questions, student, study, teach, teach_ai, teach_institutions, teach_practice, teach_students, teach_exams, student_exams, transfer
+from app.api.routes import admin, ai, auth, insights, library, media, notes, public, questions, student, study, teach, teach_ai, teach_institutions, teach_practice, teach_students, teach_exams, teach_sources, student_exams, transfer
 from app.core.permissions import require_staff
 from app.core.config import get_settings
 from app.core.db import engine
@@ -33,7 +33,15 @@ async def lifespan(_: FastAPI):
     from app.bootstrap import ensure_first_admin
 
     ensure_first_admin()
+    stop = None
+    if settings.job_worker_in_app:
+        from app.services import ingest  # noqa: F401  (register job handlers)
+        from app.services.jobs import start_in_process_worker
+
+        stop = start_in_process_worker()
     yield
+    if stop is not None:
+        stop.set()
 
 
 app = FastAPI(
@@ -93,3 +101,4 @@ app.include_router(admin.router, prefix="/api")      # admin only
 app.include_router(student.router, prefix="/api")    # student only
 app.include_router(teach_exams.router, prefix="/api")    # exams: staff + courses.manage
 app.include_router(student_exams.router, prefix="/api")  # exams: student only
+app.include_router(teach_sources.router, prefix="/api")  # course builder sources: staff + courses.manage

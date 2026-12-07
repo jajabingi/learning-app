@@ -48,6 +48,12 @@ class Settings(BaseSettings):
 
     upload_dir: str = str(BACKEND_DIR / "uploads")
     max_upload_mb: int = 10
+    max_source_mb: int = 25      # course-builder source documents (PDF, DOCX, PPTX, Markdown, text)
+    max_source_pages: int = 1000
+    # Background jobs (services/jobs.py). In-app worker: a thread in each API process. Turn it off when a separate
+    # worker service (`python -m app.worker`) runs, or keep both: jobs are claimed safely by any number of workers.
+    job_worker_in_app: bool = True
+    job_lock_timeout_minutes: int = 15
     max_video_mb: int = 1024  # uploaded lecture videos (stored via the storage module; use an external host for scale)
 
     # AI (server-side only; never sent to the browser)
