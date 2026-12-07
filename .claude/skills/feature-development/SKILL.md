@@ -46,8 +46,11 @@ course creation is staff-only; don't widen a gate as a side effect of another ch
 - **No local state.** Files go through services/storage.py only (it will gain an S3 backend). Don't build paths under
   the upload dir, read files by path, or return local paths from services. Store the storage key in the DB.
 - **Nothing long inside a request.** Anything that can exceed ~10 s (AI generation of more than one block, document
-  parsing, video processing, bulk email) becomes a background job with persisted status the client polls. There is no
-  job runner yet; if your feature needs one, say so and design for it rather than adding another long sync call.
+  parsing, video processing, bulk email) becomes a background job with persisted status the client polls. Use
+  services/jobs.py: register `@jobs.handler("kind", on_fail=...)`, call `jobs.enqueue(db, "kind", payload)` in the
+  request, keep the status on your own row for the UI (see services/ingest.py). Handlers open their own short
+  sessions (never one across an AI call), are idempotent (they may run again after a crash), and raise
+  `JobError("user-facing message")` for permanent failures. Tests run jobs with `jobs.run_pending()`.
 - **Don't hold a DB transaction across a network call** (AI, email, payment gateway, S3). Read what you need, release,
   call out, then write in a short transaction. For AI, `run_ai` does the release; build every argument (context,
   ownership checks) before calling it.

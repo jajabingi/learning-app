@@ -1,6 +1,8 @@
 # Upload-to-course pipeline: target JSON contracts
 
-Status: **design, not yet implemented** (Phase 3). When a stage is built, its Pydantic model becomes the source of
+Status: section 1 (ingest) is **implemented**: models/builder.py (`SourceDocument`, `SourceChunk`), services/ingest.py
+(extraction and `make_chunks`), routes/teach_sources.py. Chunk ids are the `SourceChunk` UUIDs; `tokens` is a
+4-characters-per-token estimate. Sections 2-7 are **design** (Phase 3b). When a stage is built, its Pydantic model becomes the source of
 truth; update this file to link to it and remove the duplicated shape. All ids are strings; all text fields are
 Markdown unless noted; `language` is a BCP-47 code.
 

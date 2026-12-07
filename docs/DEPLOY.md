@@ -78,6 +78,10 @@ docker compose restart api
   classroom sharing one Wi-Fi is fine.
 * Uploaded videos live in the `uploads` volume (max 1 GB each). For many or large videos, host them on YouTube/Vimeo and paste the link.
 * Rate-limit counters are per worker process unless `REDIS_URL` is set; set it when running more than one replica.
+* Background jobs (document processing, and later course generation) run in a thread inside each API process by
+  default. For heavy use, run `python -m app.worker` as a separate service from the same image and set
+  `JOB_WORKER_IN_APP=false` on the API. Jobs live in the `jobs` table; a job stuck in `running` for 15 minutes
+  (`JOB_LOCK_TIMEOUT_MINUTES`) is retried automatically.
 * Updating: back up first, then `git pull && docker compose up -d --build`.
 
 ## Pre-launch checklist
