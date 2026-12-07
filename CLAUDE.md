@@ -85,8 +85,11 @@ in the owner's private bank; quiz blocks link practice sets; exams freeze questi
 
 - Branch from `main` (`feat/...`, `fix/...`, `chore/...`), small commits (`Feat:`, `Fix:`, `Chore:`, `Docs:`, `CI:`,
   `Ops:`), push the branch and open a PR. Never push to or merge into `main` directly. See CONTRIBUTING.md.
+- **Stop after opening the PR.** Do not poll, watch, or wait on GitHub Actions, PR checks, or post-deploy runs in a
+  background loop—once local verification passes and the PR is created, hand off the PR link and stop.
+- **One PR per session.** Keep work scoped to the current branch/PR; after a PR merges, start a fresh session on a new
+  branch from `main`.
 - Every endpoint: authenticate, gate by role/permission, check ownership, return 404 for objects the caller can't see.
 - Call AI from routes only through `run_ai(db, ...)` (it releases the DB first); don't add long synchronous work to
-  requests; files only via
-  services/storage.py.
+  requests; files only via services/storage.py.
 - AI output is always a draft the user confirms; the fake provider is used in tests, never a live key.
