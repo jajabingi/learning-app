@@ -19,7 +19,8 @@ core/                  config (Settings), db (session per request), security (JW
 ```
 
 - **Transactions**: `DB` (api/deps.py) is one session per request; `get_db` commits on success and rolls back on any
-  exception. In routes and services use `db.flush()` when you need ids, never `db.commit()`.
+  exception. In routes and services use `db.flush()` when you need ids, never `db.commit()`. The one exception is
+  `run_ai(db, fn, ...)` (api/deps.py), which ends the transaction before a model call; call AI only through it.
 - **Register routers** in app/main.py with the right gate. The personal-workspace routers are mounted with
   `require_staff`; LMS routers declare their own dependencies.
 - **Settings**: add a typed field to `Settings` in core/config.py (env var = upper-case name), document it in
@@ -48,9 +49,12 @@ course creation is staff-only; don't widen a gate as a side effect of another ch
   parsing, video processing, bulk email) becomes a background job with persisted status the client polls. There is no
   job runner yet; if your feature needs one, say so and design for it rather than adding another long sync call.
 - **Don't hold a DB transaction across a network call** (AI, email, payment gateway, S3). Read what you need, release,
-  call out, then write in a short transaction.
-- **No in-process shared state** (caches, counters, locks) that must agree across replicas. The in-memory rate limiter
-  is a known exception being replaced; don't add another.
+  call out, then write in a short transaction. For AI, `run_ai` does the release; build every argument (context,
+  ownership checks) before calling it.
+- **No in-process shared state** (caches, counters, locks) that must agree across replicas. Rate limits go through
+  `RateLimiter` (core/security.py): counted per user when signed in, per client IP otherwise, in Redis when
+  `REDIS_URL` is set. Client IPs come from `client_ip(request)` only, which trusts `TRUSTED_PROXY_HOPS` proxies;
+  never read `X-Forwarded-For` yourself.
 - **Idempotency** for anything retried by a queue or webhook (see the payments webhook pattern).
 - **Logging**: `logging.getLogger("recall.<area>")`; never log tokens, keys, passwords, uploaded content or AI provider
   response bodies.

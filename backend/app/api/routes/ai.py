@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from app.api.deps import DB, CurrentUser, owned
+from app.api.deps import DB, CurrentUser, owned, run_ai
 from app.core.config import get_settings
 from app.core.security import ai_limiter
 from app.models.base import utcnow
@@ -14,17 +14,10 @@ from app.models.note import Note
 from app.models.question import Question
 from app.services import analytics as an
 from app.services.ai import service as ai
-from app.services.ai.provider import AIError, get_provider
+from app.services.ai.provider import get_provider
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 settings = get_settings()
-
-
-def _wrap(fn, *a, **kw):
-    try:
-        return fn(*a, **kw)
-    except AIError as e:
-        raise HTTPException(e.status_code, e.message)
 
 
 @router.get("/status")
@@ -71,7 +64,7 @@ def generate(data: GenerateIn, db: DB, user: CurrentUser):
     material = "\n\n".join(parts).strip()
     if len(material) < 20:
         raise HTTPException(422, "Provide some text, a topic or a note to generate questions from")
-    drafts = _wrap(ai.generate_questions, material=material, count=data.count, level=data.level,
+    drafts = run_ai(db, ai.generate_questions, material=material, count=data.count, level=data.level,
                    types=data.types, topic_hint=hint)
     for d in drafts:
         d["subject_id"], d["topic_ids"] = (str(subject_id) if subject_id else None), [str(i) for i in topic_ids]
@@ -89,7 +82,7 @@ def evaluate(data: EvaluateIn, db: DB, user: CurrentUser):
     if not answer.strip():
         raise HTTPException(422, "Write an answer first")
     q = owned(db, Question, data.question_id, user)
-    return _wrap(ai.evaluate_answer, question=f"{q.title}\n{q.content}",
+    return run_ai(db, ai.evaluate_answer, question=f"{q.title}\n{q.content}",
                  reference=q.answer.answer if q.answer else "", explanation=q.answer.explanation if q.answer else "",
                  user_answer=answer)
 
@@ -116,7 +109,7 @@ def tutor(data: TutorIn, db: DB, user: CurrentUser):
         ctx += ("\n" if ctx else "") + _topic_context(owned(db, Topic, data.topic_id, user))
     if data.other_topic_id:
         other += "\n" + _topic_context(owned(db, Topic, data.other_topic_id, user))
-    reply = _wrap(ai.tutor, action=data.action, context=ctx, other=other, user_answer=data.user_answer,
+    reply = run_ai(db, ai.tutor, action=data.action, context=ctx, other=other, user_answer=data.user_answer,
                   message=data.message)
     return {"reply": reply}
 
@@ -146,6 +139,6 @@ def plan(data: PlanIn, db: DB, user: CurrentUser):
               f"accuracy {s['accuracy'] if s['accuracy'] is not None else 'n/a'}" for s in subs]
     lines.append("Weak topics:")
     lines += [f"- {w['name']}: mastery {w['mastery']:.0%}, reasons: {', '.join(w['reasons'])}" for w in weak] or ["- none detected"]
-    plan_md = _wrap(ai.study_plan, goal=data.goal, minutes_per_day=data.minutes_per_day, days=data.days,
+    plan_md = run_ai(db, ai.study_plan, goal=data.goal, minutes_per_day=data.minutes_per_day, days=data.days,
                     snapshot="\n".join(lines))
     return {"plan": plan_md}

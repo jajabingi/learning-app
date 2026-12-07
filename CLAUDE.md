@@ -83,6 +83,7 @@ in the owner's private bank; quiz blocks link practice sets; exams freeze questi
 - Branch from `main` (`feat/...`, `fix/...`, `chore/...`), small commits (`Feat:`, `Fix:`, `Chore:`, `Docs:`, `CI:`,
   `Ops:`), push the branch and open a PR. Never push to or merge into `main` directly. See CONTRIBUTING.md.
 - Every endpoint: authenticate, gate by role/permission, check ownership, return 404 for objects the caller can't see.
-- Don't hold a DB transaction across an AI/HTTP call; don't add long synchronous work to requests; files only via
+- Call AI from routes only through `run_ai(db, ...)` (it releases the DB first); don't add long synchronous work to
+  requests; files only via
   services/storage.py.
 - AI output is always a draft the user confirms; the fake provider is used in tests, never a live key.

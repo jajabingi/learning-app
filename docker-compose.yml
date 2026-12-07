@@ -36,6 +36,9 @@ services:
       EMAIL_FROM: ${EMAIL_FROM:-Recall <no-reply@localhost>}
       AI_PROVIDER: ${AI_PROVIDER:-anthropic}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      # 1 = only the web container's nginx is in front; 2 = a host proxy (Caddy/nginx) in front of it too
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      REDIS_URL: ${REDIS_URL:-}
     volumes: [uploads:/data/uploads]
 
   web:

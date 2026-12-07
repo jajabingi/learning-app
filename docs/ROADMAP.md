@@ -43,11 +43,15 @@ Code hooks (lint on edit, guard commits and pushes, verify on stop), project ski
 template, Dependabot.
 
 ### Phase 3a: repair (before building on it)
-- Decide and land the payments / AI-quota branches (rebase onto main, renumber migrations to a single head).
-- Truncation-aware provider responses (stop reason), structured JSON output, one retry with the validation error.
-- Release the DB session before AI calls; meter every AI endpoint per user, not per IP.
-- Trust only the platform proxy for client IPs; move rate limits and quotas to a shared store.
-- Generalise the language rule (BCP-47 code -> language name) and remove hard-coded Hebrew from prompts.
+- [ ] Decide and land the payments / AI-quota branches (rebase onto main, renumber migrations to a single head).
+  Waiting on the payments decision. The AI-quota branch's daily quotas move to the shared store when it lands.
+- [x] Truncation-aware provider responses (stop reason; refusals reported), tolerant JSON extraction, validation and
+  one retry with the error (`fix/ai-reliability`). Native structured outputs (`output_config.format`) are a follow-up
+  once a live key can verify them per provider.
+- [x] Release the DB connection before AI calls (`run_ai`); rate limits per user for signed-in callers, per IP otherwise.
+- [x] Trust only `TRUSTED_PROXY_HOPS` proxies for client IPs; rate-limit counters in Redis when `REDIS_URL` is set.
+- [x] One language rule for any BCP-47 code (or the material's language); no hard-coded Hebrew in prompts, requests
+  or the AI Studio / lesson-assist UI.
 
 ### Phase 3b: the agentic course builder
 Stages, each a persisted, resumable job step (contracts in `.claude/skills/course-generation-schema`):

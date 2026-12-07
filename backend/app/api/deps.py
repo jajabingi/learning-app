@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.security import get_current_user
 from app.models.user import User
+from app.services.ai.provider import AIError
 
 DB = Annotated[Session, Depends(get_db)]
 CurrentUser = Annotated[User, Depends(get_current_user)]
@@ -35,3 +36,17 @@ def owned_many(db: Session, model: type[M], ids: list[uuid.UUID], user: User) ->
 def check_owned_optional(db: Session, model, obj_id: uuid.UUID | None, user: User) -> None:
     if obj_id is not None:
         owned(db, model, obj_id, user)
+
+
+def run_ai(db: Session, fn, *args, **kwargs):
+    """Call an AI service function from a route.
+
+    Ends the request's DB transaction first, so no pooled connection (or Postgres snapshot) is held for the seconds
+    to minutes the model takes. Whatever the request did so far is committed; the session opens a new transaction if
+    the route uses it again afterwards (loaded objects stay usable: expire_on_commit is off). AIError becomes an HTTP
+    error with the service's user-facing message."""
+    db.commit()
+    try:
+        return fn(*args, **kwargs)
+    except AIError as e:
+        raise HTTPException(e.status_code, e.message)

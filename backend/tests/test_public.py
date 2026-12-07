@@ -114,7 +114,7 @@ def test_ai_studio_module_draft_import_and_question_drafts(client, teacher_auth,
         # question drafts with step-by-step solutions in Hebrew
         fake.reply = ('[{"title":"ש","content":"מה NPV?","question_type":"calculation","difficulty":"easy","answer":"5",'
                       '"explanation":"שלב 1 ... שלב 2 ..."}]')
-        q = client.post("/api/teach/ai/question-drafts", json={"prompt": "שאלות על NPV", "count": 1}, headers=h)
+        q = client.post("/api/teach/ai/question-drafts", json={"prompt": "שאלות על NPV", "count": 1, "language": "he"}, headers=h)
         assert q.status_code == 200, q.text
         assert q.json()["questions"][0]["answer"]["explanation"].startswith("שלב 1")
         assert "step-by-step" in fake.calls[-1][0] and "Hebrew" in fake.calls[-1][0]

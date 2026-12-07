@@ -56,6 +56,13 @@ class Settings(BaseSettings):
     ai_model: str = "claude-sonnet-5-5"
     ai_max_tokens: int = 4096
 
+    # Rate limits. Signed-in callers are counted per user, anonymous ones per client IP.
+    # REDIS_URL (e.g. redis://host:6379/0, ElastiCache on AWS) shares the counters across workers and replicas;
+    # without it each worker process counts on its own.
+    redis_url: str = ""
+    # How many reverse proxies in front of the app append to X-Forwarded-For (Render, nginx, an AWS ALB: 1).
+    # 0 = use the socket peer address and ignore the header, which any client can forge.
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
     rate_limit_auth_per_min: int = 30
     rate_limit_ai_per_min: int = 20
     rate_limit_public_per_min: int = 120
