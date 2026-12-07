@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{(BACKEND_DIR / 'recall.db').as_posix()}"
 
     secret_key: str = "dev-only-change-me-dev-only-change-me"
+    # bcrypt work factor. Production refuses to start below 12; the test suite lowers it for speed (tests/conftest.py).
+    bcrypt_rounds: int = Field(default=12, ge=4, le=16)
     access_token_minutes: int = 60
     refresh_token_days: int = 30
     allow_registration: bool = True
@@ -98,4 +100,6 @@ def get_settings() -> Settings:
     s = Settings()
     if s.is_production and s.secret_key.startswith("dev-only"):
         raise RuntimeError("Refusing to start in production with the default SECRET_KEY")
+    if s.is_production and s.bcrypt_rounds < 12:
+        raise RuntimeError("Refusing to start in production with BCRYPT_ROUNDS below 12")
     return s
