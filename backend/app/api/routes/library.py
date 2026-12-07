@@ -4,7 +4,7 @@ from datetime import timedelta
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import func, select
 
-from app.api.deps import DB, CurrentUser, check_owned_optional, owned, owned_many
+from app.api.deps import DB, CurrentUser, owned, owned_many
 from app.models.base import as_utc, utcnow
 from app.models.knowledge import Chapter, Course, Subject, Tag, Topic, TopicRelationship
 from app.models.learning import QuestionReviewHistory

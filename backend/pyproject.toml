@@ -1,0 +1,25 @@
+# Tool configuration for the backend. Dependencies stay in requirements*.txt (pinned, used by Docker and CI).
+
+[tool.ruff]
+# Docker and CI run 3.12; local venvs may still be 3.10, so keep the code 3.10-compatible.
+target-version = "py310"
+line-length = 160
+extend-exclude = [".venv", "uploads"]
+
+[tool.ruff.lint]
+select = [
+  "F",    # pyflakes: undefined names, unused imports/variables
+  "E9",   # syntax errors
+  "B",    # bugbear: likely bugs
+  "UP",   # pyupgrade: modern syntax for the target version
+  "SIM",  # simplifications
+]
+ignore = [
+  "B008",   # FastAPI's `param = Depends(...)` defaults are idiomatic
+  "B904",   # `raise ... from` inside except: adopt gradually, not in one sweep
+  "SIM103", # explicit guard clauses (if ...: return False) are clearer than one boolean expression
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Alembic generates these with typing.Union / Sequence; keep them as generated.
+"migrations/**" = ["UP"]

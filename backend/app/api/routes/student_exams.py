@@ -2,7 +2,7 @@
 until the teacher's result-visibility rules allow it. Access failures return 404."""
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
@@ -10,7 +10,7 @@ from app.api.deps import DB
 from app.core.permissions import require_student
 from app.core.security import exam_limiter
 from app.models.base import utcnow
-from app.models.exam import FINAL_ATTEMPT_STATUSES, LmsExam, LmsExamAttempt
+from app.models.exam import LmsExam, LmsExamAttempt
 from app.models.lms import LmsCourse
 from app.models.user import User
 from app.services import access

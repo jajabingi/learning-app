@@ -9,12 +9,12 @@
 - Activity   : raw volume — reviews per day, study time, streak. Says nothing about quality.
 """
 import uuid
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.base import as_utc, utcnow
+from app.models.base import as_utc
 from app.models.knowledge import Subject, Topic
 from app.models.learning import QuestionReviewHistory, UserQuestionProgress
 from app.models.question import Question

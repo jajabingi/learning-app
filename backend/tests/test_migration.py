@@ -5,8 +5,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-from alembic import command
-from alembic.config import Config
 
 BACKEND = Path(__file__).resolve().parents[1]
 

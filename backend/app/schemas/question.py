@@ -50,9 +50,9 @@ class QuestionCreate(QuestionBase):
     def _need_text(self):
         if not (self.title.strip() or self.content.strip()):
             raise ValueError("A question needs a title or content")
-        if self.question_type in ("multiple_choice", "true_false") and self.options:
-            if not any(o.is_correct for o in self.options):
-                raise ValueError("Mark at least one option as correct")
+        if (self.question_type in ("multiple_choice", "true_false") and self.options
+                and not any(o.is_correct for o in self.options)):
+            raise ValueError("Mark at least one option as correct")
         return self
 
 

@@ -14,7 +14,7 @@ from app.models.base import utcnow
 from app.models.user import AuthToken, User
 from app.services import google
 from app.services.email import OUTBOX
-from tests.conftest import make_staff, make_user
+from tests.conftest import make_user
 from tests.test_phase3 import enroll, two_lessons
 
 settings = get_settings()

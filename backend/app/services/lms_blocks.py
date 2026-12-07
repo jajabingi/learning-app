@@ -4,7 +4,7 @@ Blocks are stored as `type` + JSON `data`. The data is validated here on every w
 stored, and `student_view` decides exactly what a student may receive (e.g. never answers or the master question bank).
 """
 import uuid
-from typing import Annotated, Literal
+from typing import Literal
 
 from fastapi import HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, TypeAdapter, ValidationError

@@ -1,11 +1,8 @@
 import uuid
 from datetime import timedelta
 
-from app.core.db import SessionLocal
 from app.models.base import utcnow
-from app.models.lms import LmsEnrollment
-from tests.test_lms import _published_course, block, course, lesson, module
-from sqlalchemy import select
+from tests.test_lms import block, course, lesson, module
 
 
 def lookup(client, h, email):
