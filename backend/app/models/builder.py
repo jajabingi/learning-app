@@ -19,6 +19,7 @@ from app.models.base import IdMixin, JSONType, TimestampMixin, TZDateTime, utcno
 
 JOB_STATUSES = ("queued", "running", "succeeded", "failed")
 SOURCE_STATUSES = ("processing", "ready", "failed")
+BUILD_STATUSES = ("outlining", "outline_ready", "failed")
 
 
 class Job(IdMixin, TimestampMixin, Base):
@@ -74,3 +75,18 @@ class SourceChunk(IdMixin, Base):
     tokens: Mapped[int] = mapped_column(Integer)
 
     document: Mapped[SourceDocument] = relationship(back_populates="chunks")
+
+
+class CourseBuild(IdMixin, TimestampMixin, Base):
+    """One run of the course builder: what the creator asked for and each stage's persisted output. Stages are
+    background jobs; `job_id` is the job whose result the row is waiting for (an older job's result is ignored).
+    The outline is a draft the creator reviews and edits (services/course_builder.py validates it)."""
+    __tablename__ = "course_builds"
+
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(200), default="")
+    status: Mapped[str] = mapped_column(String(20), default="outlining")
+    request: Mapped[dict] = mapped_column(JSONType, default=dict)
+    outline: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
+    error: Mapped[str] = mapped_column(Text, default="")
+    job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"), nullable=True)

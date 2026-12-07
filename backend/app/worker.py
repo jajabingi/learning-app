@@ -5,7 +5,7 @@ import signal
 import threading
 
 import app.models  # noqa: F401  (register every table)
-from app.services import ingest  # noqa: F401  (register job handlers)
+from app.services import course_builder, ingest  # noqa: F401  (register job handlers)
 from app.services.jobs import worker_loop
 
 
