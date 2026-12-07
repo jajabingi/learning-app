@@ -4,6 +4,7 @@ import { Sparkles } from 'lucide-react'
 import { get, post } from '@/api/client'
 import type { Block, QuestionDraft } from '@/api/types'
 import { BlockView } from '@/components/lms/BlockView'
+import { AiLanguageSelect, languageField } from '@/components/AiLanguageSelect'
 import { Markdown } from '@/components/Markdown'
 import { useQuery } from '@tanstack/react-query'
 import { Badge, Button, Field, Loading, Modal, Tabs, cx } from '@/components/ui'
@@ -22,7 +23,7 @@ export function AiStudio({ courseId, practiceSetId, initialMode = 'module', onCl
   const status = useQuery({ queryKey: ['teach-ai-status'], queryFn: () => get<{ enabled: boolean; provider: string | null; model: string | null }>('/teach/ai/status') })
   const [mode, setMode] = useState<Mode>(initialMode)
   const [prompt, setPrompt] = useState('')
-  const [language, setLanguage] = useState<'he' | 'en'>('he')
+  const [language, setLanguage] = useState('')
   const [lessons, setLessons] = useState(4)
   const [count, setCount] = useState(5)
   const [level, setLevel] = useState('mixed')
@@ -31,13 +32,13 @@ export function AiStudio({ courseId, practiceSetId, initialMode = 'module', onCl
   const [qs, setQs] = useState<QDraft[] | null>(null)
   const [error, setError] = useState('')
 
-  const genModule = useMutation({ mutationFn: () => post<{ draft: Draft }>('/teach/ai/module-draft', { prompt, lessons, language }), onSuccess: (r) => { setError(''); setDraft(r.draft) }, onError: (e) => setError(e instanceof Error ? e.message : 'Failed') })
+  const genModule = useMutation({ mutationFn: () => post<{ draft: Draft }>('/teach/ai/module-draft', { prompt, lessons, ...languageField(language) }), onSuccess: (r) => { setError(''); setDraft(r.draft) }, onError: (e) => setError(e instanceof Error ? e.message : 'Failed') })
   const importModule = useMutation({
     mutationFn: () => post<{ lessons: number; blocks: number; skipped_blocks: number }>(`/teach/ai/courses/${courseId}/import-module`, { draft }),
     onSuccess: (r) => { qc.invalidateQueries(); toast.ok(tt("Module imported as a draft: {lessons} lessons, {blocks} blocks. Review and publish it.", { lessons: r.lessons, blocks: r.blocks }) + (r.skipped_blocks ? " " + tt("({n} invalid blocks skipped)", { n: r.skipped_blocks }) : "")); onClose() },
     onError: (e) => toast.err(e instanceof Error ? e.message : tt("Failed")),
   })
-  const genQs = useMutation({ mutationFn: () => post<{ questions: QuestionDraft[] }>('/teach/ai/question-drafts', { prompt, count, level, language, steps }), onSuccess: (r) => { setError(''); setQs(r.questions.map((q) => ({ ...q, _keep: true, _edit: false }))) }, onError: (e) => setError(e instanceof Error ? e.message : 'Failed') })
+  const genQs = useMutation({ mutationFn: () => post<{ questions: QuestionDraft[] }>('/teach/ai/question-drafts', { prompt, count, level, ...languageField(language), steps }), onSuccess: (r) => { setError(''); setQs(r.questions.map((q) => ({ ...q, _keep: true, _edit: false }))) }, onError: (e) => setError(e instanceof Error ? e.message : 'Failed') })
   const saveQs = useMutation({
     mutationFn: async () => {
       const chosen = qs!.filter((q) => q._keep).map(({ _keep, _edit, ...q }) => q)
@@ -73,10 +74,10 @@ export function AiStudio({ courseId, practiceSetId, initialMode = 'module', onCl
           {!practiceSetId && <Tabs<Mode> value={mode} onChange={(m) => { setMode(m); setError('') }} tabs={[{ id: 'module', label: tt("New module") }, { id: 'questions', label: tt("Questions with solutions") }]} />}
           <Field label={mode === 'module' ? tt("What should the module teach? (topic, level, what to include)") : tt("What should the questions cover?")}>
             <textarea className="field" dir="auto" rows={6} value={prompt} onChange={(e) => setPrompt(e.target.value)} maxLength={20000}
-              placeholder={mode === 'module' ? tt("למשל: מודול על Duration ו-Convexity באג״ח, לסטודנטים לתואר ראשון. לכלול הגדרות, נוסחאות, דוגמה מחושבת וסיכום.") : tt("למשל: 5 שאלות חישוב על Annuity ו-Perpetuity, עם פתרון מלא שלב אחר שלב.")} />
+              placeholder={mode === 'module' ? tt("e.g. A module on bond duration and convexity for undergraduates. Include definitions, formulas, a worked example and a summary.") : tt("e.g. 5 calculation questions on annuities and perpetuities, each with a full step-by-step solution.")} />
           </Field>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Field label={tt("Language")}><select className="field" value={language} onChange={(e) => setLanguage(e.target.value as 'he' | 'en')}><option value="he">{tt("Hebrew (formulas & acronyms stay in English)")}</option><option value="en">{tt("English")}</option></select></Field>
+            <Field label={tt("Language")}><AiLanguageSelect value={language} onChange={setLanguage} /></Field>
             {mode === 'module' ? <Field label={tt("Number of lessons")}><input type="number" min={1} max={10} className="field" value={lessons} onChange={(e) => setLessons(Math.max(1, Math.min(10, Number(e.target.value) || 1)))} /></Field> : (
               <>
                 <Field label={tt("Number of questions")}><input type="number" min={1} max={20} className="field" value={count} onChange={(e) => setCount(Math.max(1, Math.min(20, Number(e.target.value) || 1)))} /></Field>

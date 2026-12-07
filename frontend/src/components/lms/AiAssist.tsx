@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Sparkles } from 'lucide-react'
 import { get, post } from '@/api/client'
+import { AiLanguageSelect, languageField } from '@/components/AiLanguageSelect'
 import { Markdown } from '@/components/Markdown'
 import { Button, Field, Modal } from '@/components/ui'
 import { useToast } from '@/contexts/toast'
@@ -19,7 +20,7 @@ const IDEAS: Record<string, string[]> = {
   formula: ['The key formula with a symbol legend', 'The formula and when to use it'],
   callout: ['A useful tip', 'A common mistake to avoid', 'A key point to remember'],
 }
-const REWRITES: [string, string][] = [['shorter', 'Shorter'], ['simpler', 'Simpler'], ['advanced', 'More advanced'], ['add_example', 'Add an example'], ['add_steps', 'Add step-by-step'], ['translate_en', 'Translate to English'], ['translate_he', 'Translate to Hebrew'], ['fix', 'Fix and polish']]
+const REWRITES: [string, string][] = [['shorter', 'Shorter'], ['simpler', 'Simpler'], ['advanced', 'More advanced'], ['add_example', 'Add an example'], ['add_steps', 'Add step-by-step'], ['fix', 'Fix and polish']]
 const hasContent = (d: Data) => !!(d?.markdown || d?.latex || d?.description)
 
 /** "Create with AI" for one content block. Generates a DRAFT; nothing is saved until the teacher applies it and saves the block. */
@@ -43,10 +44,10 @@ function Preview({ type, d }: { type: string; d: Data }) {
 function AssistModal({ lessonId, type, data, enabled, onClose, onApply }: { lessonId: string; type: string; data: Data; enabled: boolean; onClose(): void; onApply(d: Data): void }) {
   const toast = useToast()
   const [instruction, setInstruction] = useState('')
-  const [language, setLanguage] = useState<'he' | 'en'>('he')
+  const [language, setLanguage] = useState('')
   const [draft, setDraft] = useState<Data | null>(null)
   const gen = useMutation({
-    mutationFn: (rewrite?: string) => post<{ draft: { data: Data } }>('/teach/ai/block-draft', { lesson_id: lessonId, block_type: type, instruction, language, rewrite: rewrite ?? null, current: rewrite && hasContent(data) ? data : null }),
+    mutationFn: (rewrite?: string) => post<{ draft: { data: Data } }>('/teach/ai/block-draft', { lesson_id: lessonId, block_type: type, instruction, ...languageField(language), rewrite: rewrite ?? null, current: rewrite && hasContent(data) ? data : null }),
     onSuccess: (r) => setDraft(r.draft.data), onError: (e) => toast.err(e instanceof Error ? e.message : tt("Failed")),
   })
   return (
@@ -57,10 +58,11 @@ function AssistModal({ lessonId, type, data, enabled, onClose, onApply }: { less
         <Field label={tt("What should it write?")}><textarea className="field" dir="auto" rows={3} value={instruction} maxLength={4000} onChange={(e) => setInstruction(e.target.value)} placeholder={tt("e.g. Explain NPV and why a higher discount rate lowers it")} /></Field>
         <div className="flex flex-wrap gap-1.5">{(IDEAS[type] ?? []).map((i) => <button key={i} type="button" className="rounded-full border border-line px-2.5 py-1 text-xs hover:border-accent" onClick={() => setInstruction(tt(i))}>{tt(i)}</button>)}</div>
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-sm">{tt("Language")}<select className="field h-8 w-auto py-0" value={language} onChange={(e) => setLanguage(e.target.value as 'he' | 'en')}><option value="he">{tt("Hebrew")}</option><option value="en">{tt("English")}</option></select></label>
+          <label className="flex items-center gap-2 text-sm">{tt("Language")}<AiLanguageSelect className="field h-8 w-auto py-0" value={language} onChange={setLanguage} /></label>
           <Button className="btn-primary" disabled={!enabled} loading={gen.isPending} onClick={() => gen.mutate(undefined)}>{draft ? tt("Generate again") : tt("Generate")}</Button>
         </div>
-        {hasContent(data) && <div><span className="label">{tt("Or improve the current text")}</span><div className="flex flex-wrap gap-1.5">{REWRITES.map(([k, l]) => <button key={k} type="button" disabled={!enabled || gen.isPending} className="rounded-full border border-line px-2.5 py-1 text-xs hover:border-accent disabled:opacity-50" onClick={() => gen.mutate(k)}>{tt(l)}</button>)}</div></div>}
+        {hasContent(data) && <div><span className="label">{tt("Or improve the current text")}</span><div className="flex flex-wrap gap-1.5">{REWRITES.map(([k, l]) => <button key={k} type="button" disabled={!enabled || gen.isPending} className="rounded-full border border-line px-2.5 py-1 text-xs hover:border-accent disabled:opacity-50" onClick={() => gen.mutate(k)}>{tt(l)}</button>)}
+          {language && <button type="button" disabled={!enabled || gen.isPending} className="rounded-full border border-line px-2.5 py-1 text-xs hover:border-accent disabled:opacity-50" onClick={() => gen.mutate(`translate_${language}`)}>{tt("Translate to the chosen language")}</button>}</div></div>}
         {draft && <div className="rounded-lg border border-dashed border-accent/50 p-4"><p className="mb-2 text-xs text-accent">{tt("AI draft — check the facts and the maths")}</p><Preview type={type} d={draft} /></div>}
       </div>
     </Modal>
@@ -71,7 +73,7 @@ function AssistModal({ lessonId, type, data, enabled, onClose, onApply }: { less
 export function AiSummaryButton({ lessonId, current, onDraft }: { lessonId: string; current: string; onDraft(md: string): void }) {
   const toast = useToast()
   const status = useQuery({ queryKey: ['ai-status'], queryFn: () => get<{ enabled: boolean }>('/teach/ai/status'), staleTime: 60_000 })
-  const m = useMutation({ mutationFn: () => post<{ markdown: string }>('/teach/ai/lesson-summary', { lesson_id: lessonId, language: 'he' }),
+  const m = useMutation({ mutationFn: () => post<{ markdown: string }>('/teach/ai/lesson-summary', { lesson_id: lessonId }),
     onSuccess: (r) => onDraft(r.markdown), onError: (e) => toast.err(e instanceof Error ? e.message : tt("Failed")) })
   return (
     <Button type="button" className="gap-1.5" loading={m.isPending} disabled={status.data?.enabled === false}
