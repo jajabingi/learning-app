@@ -23,6 +23,8 @@ import { AuthCallback, ForgotPassword, Forbidden, LinkConfirm, ResetPassword, Ve
 import { ExamAttemptGrade, ExamEditor, ExamResults, ExamsList } from './pages/teach/Exams'
 import Institutions from './pages/teach/Institutions'
 import Sources from './pages/teach/Sources'
+import Builder from './pages/teach/Builder'
+import BuildOutline from './pages/teach/BuildOutline'
 import { StudentProfile, StudentsList } from './pages/teach/Students'
 import { PracticeHome, PracticeSet } from './pages/student/Practice'
 import { ExamIntro, ExamResult, ExamRun, ExamsHome } from './pages/student/Exams'
@@ -147,6 +149,8 @@ export default function App() {
           <Route path="teach/exam-attempts/:id" element={<StaffOnly><ExamAttemptGrade /></StaffOnly>} />
           <Route path="teach/institutions" element={<StaffOnly><Institutions /></StaffOnly>} />
           <Route path="teach/sources" element={<StaffOnly><Sources /></StaffOnly>} />
+          <Route path="teach/builder" element={<StaffOnly><Builder /></StaffOnly>} />
+          <Route path="teach/builder/:id" element={<StaffOnly><BuildOutline /></StaffOnly>} />
           <Route path="teach/students" element={<StaffOnly><StudentsList /></StaffOnly>} />
           <Route path="teach/students/:id" element={<StaffOnly><StudentProfile /></StaffOnly>} />
           <Route path="teach/team" element={<StaffOnly admin><Team /></StaffOnly>} />

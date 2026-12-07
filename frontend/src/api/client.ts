@@ -128,6 +128,7 @@ export async function download(path: string, filename: string) {
 export const get = <T>(path: string, params?: Params) => api<T>(path, { params })
 export const post = <T>(path: string, body?: unknown) => api<T>(path, { method: 'POST', body: body ?? {} })
 export const patch = <T>(path: string, body: unknown) => api<T>(path, { method: 'PATCH', body })
+export const put = <T>(path: string, body: unknown) => api<T>(path, { method: 'PUT', body })
 export const del = (path: string) => api<void>(path, { method: 'DELETE' })
 
 /** Upload with progress (fetch cannot report upload progress). Used for large video files. */

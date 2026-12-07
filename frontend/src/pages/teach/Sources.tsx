@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { FileText, RotateCcw, Trash2, Upload } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { FileText, RotateCcw, Trash2, Upload, Wand2 } from 'lucide-react'
 import { del, get, post, uploadWithProgress } from '@/api/client'
 import { Page } from '@/components/Layout'
 import { Badge, ConfirmDialog, Empty, ErrorState, Loading, Modal, PageHeader, ProgressBar, Spinner } from '@/components/ui'
@@ -54,7 +55,7 @@ export default function Sources() {
   const uploadButton = <button className="btn btn-primary gap-1.5" disabled={!!uploading} onClick={() => input.current?.click()}><Upload size={15} /> {tt("Upload files")}</button>
   return (
     <Page>
-      <PageHeader title={tt("Sources")} subtitle={tt("Upload your own material: lecture notes, slides, book chapters. The course builder will turn it into a course. PDF, Word, PowerPoint, Markdown or text, up to 25 MB each.")} actions={uploadButton} />
+      <PageHeader title={tt("Sources")} subtitle={tt("Upload your own material: lecture notes, slides, book chapters. The course builder will turn it into a course. PDF, Word, PowerPoint, Markdown or text, up to 25 MB each.")} actions={<div className="flex gap-2">{docs.some((d) => d.status === 'ready') && <Link to="/teach/builder" className="btn gap-1.5"><Wand2 size={15} /> {tt("Build a course")}</Link>}{uploadButton}</div>} />
       <input ref={input} type="file" accept={ACCEPT} multiple hidden onChange={(e) => onFiles(e.target.files)} />
       {uploading && <div className="card mb-4 p-4"><p className="mb-2 text-sm" dir="auto">{tt("Uploading {name}…", { name: uploading.name })}</p><ProgressBar value={uploading.pct} /></div>}
       {docs.length === 0 ? <div className="card"><Empty title={tt("No sources yet")} icon={<FileText size={28} />} action={uploadButton}>{tt("Start with the material you would teach from. Text-based PDFs work; scanned pages are not supported yet.")}</Empty></div> : (
