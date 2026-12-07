@@ -24,7 +24,9 @@ the contract every generation change must respect.
   (Claude now, maybe OpenAI or an open model later), so keep everything provider-agnostic.
 - **Bounded calls.** One model call produces a bounded artifact (one outline, one lesson, one quiz). Never ask for a
   whole course in one call: output limits and timeouts make it fail, and a failure loses everything. A truncated
-  response (provider stop reason `max_tokens` / `length`) is an error to retry with a smaller unit, not JSON to repair.
+  response (provider stop reason `max_tokens` / `length`) is an error to retry with a smaller unit, not JSON to repair:
+  providers raise `AITruncated` (with `.partial`), `_ask_json` turns it into the caller's `too_long` message, and
+  prose helpers (`_ask_text`) return the partial text with a visible marker.
 - **Cost control.** Every user-triggered AI call is metered by the daily AI quota service where it exists
   (services/ai_usage.py on the AI-quota branch) and rate-limited. A pipeline run counts as one quota unit per stage
   call (or a budget per job), decided in code, never left unmetered.
@@ -72,13 +74,16 @@ Encode these in prompts and check the checkable ones in validation:
 - **Grounding.** Content and answers come from the source chunks. If the sources don't cover an objective, record a
   `gap` in the outline instead of inventing facts; general background needed to explain the sources is fine.
 - **Language.** All learner-facing text is in the course's target language (a BCP-47 code such as `en`, `he`, `es`,
-  `ar`). Keep formulas, code and standard acronyms as they are. Don't add new per-language `if` branches: the
-  existing `LANG_RULE` dict (he/en) is a stopgap to generalise into one rule parameterised by language name.
+  `ar`). Keep formulas, code and standard acronyms as they are. Use `language_rule(code)` from
+  services/ai/language.py (one rule for every language; `None` = follow the material's language) and the
+  `LanguageCode` type for request fields. Never add per-language `if` branches or default a request to one language.
 
 ## 5. Validation (deterministic, in code, after every model call)
 
 Run in this order and report per item, never fail the whole run for one bad item:
-1. Parse JSON (strip code fences only). On failure, retry once, sending the parse/validation error back to the model.
+1. Parse and validate through `_ask_json(..., validate=fn, too_long=..., failed=...)` in services/ai/service.py: it
+   extracts the first JSON value (fences and surrounding prose tolerated), runs `fn` (raise `BadReply`,
+   `ValidationError` or `ValueError` for unusable data) and retries ONCE with the error appended to the prompt.
 2. Validate against the stage's Pydantic model; then each block through `clean_block()`, each question through
    `QuestionCreate`.
 3. Questions: exactly one correct option for single-answer MCQ; options unique (case/space-normalised); true/false has
